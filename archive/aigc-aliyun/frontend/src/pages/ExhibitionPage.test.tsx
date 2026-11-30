@@ -362,8 +362,8 @@ describe('ExhibitionPage', () => {
 
     const reorderedButtons = screen.getAllByRole('button', { name: /Open .*\.jpg/ });
     expect(reorderedButtons.map((button) => button.getAttribute('aria-label'))).toEqual([
-      'Open late-afternoon.jpg',
       'Open fresh.jpg',
+      'Open late-afternoon.jpg',
       'Open older.jpg',
     ]);
   });

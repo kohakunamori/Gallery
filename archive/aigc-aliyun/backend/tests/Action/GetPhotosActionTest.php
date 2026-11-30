@@ -9,6 +9,43 @@ use Slim\Psr7\Factory\ServerRequestFactory;
 
 final class GetPhotosActionTest extends TestCase
 {
+    /** @var list<string> */
+    private array $urlFixtureRoots = [];
+
+    private function createUrlFixture(): string
+    {
+        $root = sys_get_temp_dir() . '/gallery-photo-url-' . bin2hex(random_bytes(16));
+        $photos = $root . '/photos';
+        self::assertTrue(mkdir($photos, 0700, true));
+        $this->urlFixtureRoots[] = $root;
+        $contents = base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+XnB8AAAAASUVORK5CYII=',
+            true,
+        );
+        self::assertNotFalse($contents);
+        self::assertNotFalse(file_put_contents($photos . '/pixel.png', $contents));
+        return $photos;
+    }
+
+    protected function tearDown(): void
+    {
+        foreach ($this->urlFixtureRoots as $root) {
+            $files = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS),
+                \RecursiveIteratorIterator::CHILD_FIRST,
+            );
+            foreach ($files as $file) {
+                if ($file->isDir()) {
+                    rmdir($file->getPathname());
+                } else {
+                    unlink($file->getPathname());
+                }
+            }
+            rmdir($root);
+        }
+        parent::tearDown();
+    }
+
     public function test_it_returns_an_empty_items_list_for_an_empty_directory(): void
     {
         $emptyDirectory = sys_get_temp_dir() . '/gallery-empty-' . bin2hex(random_bytes(4));
@@ -29,8 +66,8 @@ final class GetPhotosActionTest extends TestCase
 
     public function testReturnsConfiguredMediaBaseUrl(): void
     {
-        $photosDir = dirname(__DIR__, 3) . '/storage/photos';
-        $cacheDir = sys_get_temp_dir() . '/gallery-configured-media-' . bin2hex(random_bytes(4));
+        $photosDir = $this->createUrlFixture();
+        $cacheDir = dirname($photosDir) . '/cache';
         mkdir($cacheDir, 0777, true);
 
         $app = createApp(
@@ -53,8 +90,8 @@ final class GetPhotosActionTest extends TestCase
 
     public function testReturnsLocalMediaUrlsWhenRequested(): void
     {
-        $photosDir = dirname(__DIR__, 3) . '/storage/photos';
-        $cacheDir = sys_get_temp_dir() . '/gallery-local-media-' . bin2hex(random_bytes(4));
+        $photosDir = $this->createUrlFixture();
+        $cacheDir = dirname($photosDir) . '/cache';
         mkdir($cacheDir, 0777, true);
 
         $app = createApp(

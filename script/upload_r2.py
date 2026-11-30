@@ -1740,7 +1740,7 @@ def connect_linux_ssh_client(
 ) -> paramiko.SSHClient:
     client = paramiko.SSHClient()
     client.load_system_host_keys()
-    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    client.set_missing_host_key_policy(paramiko.RejectPolicy())
     connect_kwargs = {
         'hostname': host,
         'port': port,
@@ -1752,7 +1752,11 @@ def connect_linux_ssh_client(
     }
     if proxy_url:
         connect_kwargs['sock'] = build_linux_proxy_sock(proxy_url, host=host, port=port)
-    client.connect(**connect_kwargs)
+    try:
+        client.connect(**connect_kwargs)
+    except Exception:
+        client.close()
+        raise
     return client
 
 
