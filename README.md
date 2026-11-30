@@ -135,6 +135,8 @@ python script/upload_r2.py /path/to/photos
 
 Defaults: **R2 only**, AVIF compression, skip already-uploaded objects. Catalog merge is optional via `PHOTO_CATALOG_PATH` (local) or `PHOTO_CATALOG_REMOTE_PATH` (SFTP merge only — does not upload image files to Linux (images always go to R2)).
 
+For remote catalog updates, verify the server host key with your server administrator and add it to the uploading account's `~/.ssh/known_hosts` before running the CLI. Use `[host]:port` for a non-default SSH port. Unknown or changed host keys stop the upload connection.
+
 Import an existing R2 bucket into a catalog:
 
 ```bash
